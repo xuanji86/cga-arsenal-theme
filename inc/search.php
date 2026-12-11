@@ -6,8 +6,8 @@
  *     [data-osa-search] (the header button).
  *   - Posts to /?s=… via standard WP search; results template is
  *     templates/search.html which restyles the WP query.
- *   - Search query includes products + pages + posts (WP defaults to
- *     post+page only).
+ *   - Search returns products only (WP defaults to post+page; the results
+ *     grid renders product cards, so articles would show as blank tiles).
  *   - Word-aware matching + in-stock/title/firearm ranking (see below).
  *
  * @package OSA_Arsenal
@@ -16,7 +16,7 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Make WP search query products (and posts/pages) by default.
+ * Make WP search query products only by default.
  */
 add_filter( 'pre_get_posts', function ( $q ) {
 	if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() ) {
@@ -27,12 +27,11 @@ add_filter( 'pre_get_posts', function ( $q ) {
 	if ( $q->get( 'post_type' ) ) {
 		return $q;
 	}
-	$q->set( 'post_type', [ 'product', 'post', 'page' ] );
+	$q->set( 'post_type', 'product' );
 
 	// Core search knows nothing about WooCommerce catalog visibility, so keep
 	// hidden (and, per shop settings, out-of-stock) products out of results —
-	// mirrors catalog-grid's exclude-from-catalog handling. NOT IN leaves
-	// posts/pages (which never carry these terms) untouched.
+	// mirrors catalog-grid's exclude-from-catalog handling.
 	if ( function_exists( 'wc_get_product_visibility_term_ids' ) ) {
 		$term_ids = wc_get_product_visibility_term_ids();
 		$exclude  = [ (int) ( $term_ids['exclude-from-search'] ?? 0 ) ];
