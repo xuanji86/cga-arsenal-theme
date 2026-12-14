@@ -54,6 +54,16 @@ add_filter( 'pre_get_posts', function ( $q ) {
 	return $q;
 } );
 
+/**
+ * Product searches (?s=…&post_type=product) render templates/search.html too.
+ * WooCommerce prepends its own `product-search-results` template (priority 10),
+ * whose Add to Cart buttons print a ?add-to-cart= URL per product into the
+ * page for crawlers to pick up.
+ */
+add_filter( 'search_template_hierarchy', function ( $templates ) {
+	return array_values( array_diff( (array) $templates, [ 'product-search-results' ] ) );
+}, 20 );
+
 /*
  * Search matching + ranking for the main front-end search (header ?s= and
  * WooCommerce ?post_type=product alike).
